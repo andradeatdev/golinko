@@ -1,24 +1,39 @@
 package main
 
 import (
+	"fmt"
 	"golinko/internal/crawler"
+	"golinko/internal/fetcher"
+	"golinko/internal/filter"
+	"golinko/internal/storage"
 	"log"
 	"net/url"
 	"os"
+	"time"
 )
 
 func main() {
-	httpFetcher := &crawler.HTTPFetcher{}
-	graphStorer := crawler.NewInMemoryGraphStore()
+	start := time.Now()
 
-	cr := crawler.New(crawler.Config{
-		Depth: 2,
+	crawlerConfig := crawler.Config{
+		Depth:      1,
+		NumWorkers: 5,
 		URL: &url.URL{
 			Scheme: "https",
 			Host:   "gobyexample.com",
 			Path:   "/",
 		},
-	}, httpFetcher, graphStorer)
+	}
+	httpFetcher := &fetcher.HTTPFetcher{}
+	graphStorer := storage.NewInMemoryGraphStore()
+	// hostFilter := &filter.NullFilter{}
+	hostFilter := filter.NewHostFilter("gobyexample.com")
+
+	cr := crawler.New(crawlerConfig,
+		crawler.WithStorer(graphStorer),
+		crawler.WithFetcher(httpFetcher),
+		crawler.WithFilter(hostFilter),
+	)
 
 	if err := cr.Crawl(); err != nil {
 		log.Fatal(err)
@@ -42,9 +57,6 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// fmt.Println("\n--- Graph as JSON ---")
-	// fmt.Println(string(jsonData))
-	// fmt.Println("\n--- Crawl Finished ---")
-	// fmt.Printf("Nodes found: %d\n", len(finalGraph.GetNodes()))
-	// fmt.Printf("Edges found: %d\n", len(finalGraph.GetEdges()))
+	elapsed := time.Since(start)
+	fmt.Printf("Crawling took %v", elapsed)
 }

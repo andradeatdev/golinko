@@ -1,20 +1,22 @@
 package graph
 
-import "encoding/json"
+import (
+	"encoding/json"
+)
 
 type Graph struct {
-	Nodes []Node
-	Edges []Edge
+	Nodes []Node `json:"nodes"`
+	Edges []Edge `json:"edges"`
 }
 
 type Node struct {
-	Title  string
-	Status string
+	Title  string `json:"title"`
+	Status string `json:"status"`
 }
 
 type Edge struct {
-	From string
-	To   string
+	From string `json:"from"`
+	To   string `json:"to"`
 }
 
 func New() *Graph {
