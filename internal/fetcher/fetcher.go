@@ -1,7 +1,7 @@
 package fetcher
 
 import (
-	"io"
+	"net/http"
 	"net/url"
 )
 
@@ -9,5 +9,5 @@ import (
 type Fetcher interface {
 	// Fetch busca o conteúdo da URL fornecida e retorna um io.ReadCloser
 	// para ler o corpo da resposta.
-	Fetch(url *url.URL) (io.ReadCloser, error)
+	Fetch(url *url.URL) (*http.Response, error)
 }

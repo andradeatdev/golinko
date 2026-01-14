@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"golinko/internal/crawler"
 	"golinko/internal/fetcher"
-	"golinko/internal/filter"
 	"golinko/internal/storage"
 	"log"
 	"net/url"
@@ -15,24 +14,25 @@ import (
 func main() {
 	start := time.Now()
 
-	crawlerConfig := crawler.Config{
-		Depth:      1,
+	crawlerConfig := &crawler.Config{
+		Depth:      2,
 		NumWorkers: 5,
+		MaxTries:   3,
 		URL: &url.URL{
 			Scheme: "https",
 			Host:   "gobyexample.com",
 			Path:   "/",
 		},
 	}
-	httpFetcher := &fetcher.HTTPFetcher{}
+	httpFetcher := fetcher.NewHTTPFetcherWithTimeout(10 * time.Second)
 	graphStorer := storage.NewInMemoryGraphStore()
 	// hostFilter := &filter.NullFilter{}
-	hostFilter := filter.NewHostFilter("gobyexample.com")
+	// hostFilter := filter.NewHostFilter("gobyexample.com")
 
 	cr := crawler.New(crawlerConfig,
 		crawler.WithStorer(graphStorer),
 		crawler.WithFetcher(httpFetcher),
-		crawler.WithFilter(hostFilter),
+		// crawler.WithFilter(hostFilter),
 	)
 
 	if err := cr.Crawl(); err != nil {

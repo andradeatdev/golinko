@@ -2,21 +2,19 @@ package extractor
 
 import (
 	"fmt"
+	"golinko/internal/filter"
 	"io"
 	"net/url"
 
 	"golang.org/x/net/html"
 )
 
-// Extractor armazena o documento HTML parseado e a URL base para resolver os links.
 type Extractor struct {
-	doc     *html.Node // Documento HTML parseado
-	baseURL *url.URL   // URL base para resolver os links
+	doc     *html.Node
+	baseURL *url.URL
+	filter  filter.Filter
 }
 
-// NewExtractor cria uma nova instância de Extractor.
-// Ele analisa o corpo HTML fornecido e armazena o documento junto com a URL base.
-// Retorna um erro se a análise do HTML falhar.
 func NewExtractor(body io.Reader, baseURL *url.URL) (*Extractor, error) {
 	doc, err := html.Parse(body)
 	if err != nil {
@@ -29,19 +27,14 @@ func NewExtractor(body io.Reader, baseURL *url.URL) (*Extractor, error) {
 	}, nil
 }
 
-// Extract percorre o documento HTML e extrai todos os links únicos,
-// resolvendo-os contra a URL base. URLs inválidas encontradas no documento
-// são ignoradas silenciosamente.
-func (e *Extractor) Extract() []*url.URL {
+func (e *Extractor) Extract(filter filter.Filter) []*url.URL {
 	var links []*url.URL
+	e.filter = filter
 	e.walk(&links, e.doc)
 
 	return links
 }
 
-// walk percorre recursivamente a árvore de nós HTML para encontrar tags <a>
-// e extrai seus atributos "href", resolvendo-os para URLs absolutas.
-// Ele anexa URLs válidas e resolvidas ao slice de links fornecido.
 func (e *Extractor) walk(links *[]*url.URL, n *html.Node) {
 	if n.Type == html.ElementNode && n.Data == "a" {
 		for _, a := range n.Attr {
@@ -53,6 +46,10 @@ func (e *Extractor) walk(links *[]*url.URL, n *html.Node) {
 
 				resolvedURL := e.baseURL.ResolveReference(u)
 				resolvedURL.Fragment = ""
+
+				if e.filter != nil && !e.filter.Allow(resolvedURL) {
+					continue
+				}
 
 				*links = append(*links, resolvedURL)
 			}

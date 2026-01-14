@@ -13,7 +13,7 @@ A simple, extensible web crawler written in Go, designed to map websites into a 
 
 ### Prerequisites
 
-- [Go](https://go.dev/doc/install).
+- [Go](https://go.dev/doc/install) version 1.18 or higher.
 
 ### Installation & Running
 
